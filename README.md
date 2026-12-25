@@ -37,6 +37,19 @@ parseEgyptId('29901150101234', new Date(Date.UTC(2026, 11, 24)));
 
 ## API
 
+### `tryParseEgyptId(id: string, referenceDate?: Date): EgyptIdInfo | null`
+
+Like `parseEgyptId`, but returns `null` instead of throwing when the ID is invalid — handy when validating user input without a `try`/`catch`.
+
+```ts
+import { tryParseEgyptId } from '@mohmad-dev/egypt-id-js';
+
+const info = tryParseEgyptId(value);
+if (info === null) {
+  // invalid ID
+}
+```
+
 ### `isValidEgyptId(id: string): boolean`
 
 Returns `true` when the ID parses successfully, `false` otherwise. Never throws — use it for form validation where you only need a yes/no answer.
