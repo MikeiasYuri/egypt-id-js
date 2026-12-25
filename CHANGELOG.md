@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.9.0 — 2026-12-25
+
+- Add `getGender(id, referenceDate?)` helper that returns `'male' | 'female'` for a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Thanks @MikeiasYuri for this contribution in PR #21!
+- Add `visibleStart` / `visibleEnd` options to `maskEgyptId(id, options?)` (defaults `3` and `2`, preserving previous behavior), with validation and an exported `MaskEgyptIdOptions` type. Thanks @MikeiasYuri for this contribution in PR #20!
+
 ## v1.8.0 — 2026-12-25
 
 - Add `getAge(id, referenceDate?)` helper that returns the age in full years completed (incrementing on the birthday) for a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Thanks @elmehdibajji45-lang for this contribution in PR #18!
