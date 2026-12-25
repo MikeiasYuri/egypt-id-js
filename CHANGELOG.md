@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.0 — 2026-12-25
+
+- Add `tryParseEgyptId(id, referenceDate?)` helper that returns `EgyptIdInfo | null` instead of throwing on invalid input. Thanks @aaqilmohamedkt for this contribution in PR #11!
+
 ## v1.4.0 — 2026-12-25
 
 - Accept Extended Arabic-Indic digits (۰۱۲۳۴۵۶۷۸۹) and grouped input (spaces/hyphens) when parsing Egyptian National IDs. Thanks @MikeiasYuri for this contribution in PR #9!
