@@ -3,6 +3,7 @@ export {
   getAge,
   getBirthDate,
   getGender,
+  isAdult,
   isValidEgyptId,
   maskEgyptId,
   normalizeEgyptId,

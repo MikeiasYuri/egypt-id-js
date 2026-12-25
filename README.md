@@ -86,6 +86,19 @@ getGender('30508200201241'); // 'female'
 getGender('invalid'); // null
 ```
 
+### `isAdult(id: string, minAge?: number, referenceDate?: Date): boolean | null`
+
+Returns `true` if the person encoded in the ID is at least `minAge` full years old (default `18`) as of `referenceDate`, `false` if younger, or `null` instead of throwing when the ID is invalid. Built on `getAge`, so the boundary flips on the exact birthday.
+
+```ts
+import { isAdult } from '@mohmad-dev/egypt-id-js';
+
+isAdult('29901150101234', 18, new Date(Date.UTC(2017, 0, 14))); // false (day before 18th birthday)
+isAdult('29901150101234', 18, new Date(Date.UTC(2017, 0, 15))); // true (18th birthday)
+isAdult('29901150101234', 21, new Date(Date.UTC(2020, 0, 14))); // false (custom minAge)
+isAdult('invalid'); // null
+```
+
 ### `parseEgyptIdBatch(ids: string[], referenceDate?: Date): Array<EgyptIdInfo | null>`
 
 Parses multiple IDs in order. Invalid IDs produce `null` in their position instead of throwing.

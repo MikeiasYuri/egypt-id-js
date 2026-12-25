@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthDate, getGender, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthDate, getGender, getGovernorate, isAdult, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -258,6 +258,27 @@ describe('parseEgyptIdBatch', () => {
       expect(getGender('2990115010123', ref)).toBeNull();
       expect(getGender('29902300101234', ref)).toBeNull();
       expect(getGender('29901159901234', ref)).toBeNull();
+    });
+  });
+
+  describe('isAdult', () => {
+    it('flips from false to true on the exact birthday for default minAge 18', () => {
+      expect(isAdult('29901150101234', undefined, new Date(Date.UTC(2017, 0, 14)))).toBe(false);
+      expect(isAdult('29901150101234', undefined, new Date(Date.UTC(2017, 0, 15)))).toBe(true);
+      expect(isAdult('29901150101234', 18, new Date(Date.UTC(2026, 11, 24)))).toBe(true);
+    });
+
+    it('respects custom minAge values', () => {
+      expect(isAdult('29901150101234', 21, new Date(Date.UTC(2020, 0, 14)))).toBe(false);
+      expect(isAdult('29901150101234', 21, new Date(Date.UTC(2020, 0, 15)))).toBe(true);
+      expect(isAdult('30508200201241', 25, new Date(Date.UTC(2026, 11, 24)))).toBe(false);
+    });
+
+    it('returns null instead of throwing for invalid fabricated IDs', () => {
+      expect(isAdult('invalid', 18, ref)).toBeNull();
+      expect(isAdult('2990115010123', 18, ref)).toBeNull();
+      expect(isAdult('29902300101234', 18, ref)).toBeNull();
+      expect(isAdult('29901159901234', 18, ref)).toBeNull();
     });
   });
 });

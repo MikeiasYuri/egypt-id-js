@@ -204,3 +204,21 @@ export function getGender(
 ): EgyptIdGender | null {
   return tryParseEgyptId(nationalId, referenceDate)?.gender ?? null;
 }
+
+/**
+ * Return whether the person encoded in an Egyptian National ID is at least
+ * `minAge` full years old (default `18`) as of `referenceDate`, or `null`
+ * instead of throwing when the ID is invalid.
+ *
+ * @example
+ * isAdult('29901150101234', 18, new Date(Date.UTC(2026, 0, 15))); // true
+ * isAdult('invalid'); // null
+ */
+export function isAdult(
+  nationalId: string,
+  minAge = 18,
+  referenceDate: Date = new Date(),
+): boolean | null {
+  const age = getAge(nationalId, referenceDate);
+  return age === null ? null : age >= minAge;
+}
