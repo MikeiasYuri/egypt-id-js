@@ -46,6 +46,26 @@ describe('@mohmad-dev/egypt-id-js', () => {
       expect(maskEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  ', ref)).toBe('299*********34');
     });
 
+    it('supports custom visibleStart and visibleEnd options', () => {
+      expect(maskEgyptId('29901150101234', ref, { visibleStart: 0, visibleEnd: 4 })).toBe('**********1234');
+      expect(maskEgyptId('29901150101234', ref, { visibleStart: 5, visibleEnd: 0 })).toBe('29901*********');
+      expect(maskEgyptId('29901150101234', ref, { visibleStart: 0, visibleEnd: 0 })).toBe('**************');
+      expect(maskEgyptId('29901150101234', ref, { visibleStart: 6 })).toBe('299011******34');
+      expect(maskEgyptId('29901150101234', ref, { visibleEnd: 4 })).toBe('299*******1234');
+    });
+
+    it('throws a clear error for invalid visibleStart or visibleEnd options', () => {
+      expect(() => maskEgyptId('29901150101234', ref, { visibleStart: -1 })).toThrow(
+        'visibleStart must be a non-negative integer.',
+      );
+      expect(() => maskEgyptId('29901150101234', ref, { visibleEnd: 1.5 })).toThrow(
+        'visibleEnd must be a non-negative integer.',
+      );
+      expect(() => maskEgyptId('29901150101234', ref, { visibleStart: 10, visibleEnd: 4 })).toThrow(
+        'visibleStart + visibleEnd must be less than 14.',
+      );
+    });
+
     it('throws the same error as parseEgyptId for invalid inputs', () => {
       expect(() => maskEgyptId('2990115010123', ref)).toThrow(
         'Egyptian National ID must be 14 digits starting with 2 or 3.',

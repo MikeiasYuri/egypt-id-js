@@ -93,15 +93,16 @@ Returns `true` when the ID parses successfully, `false` otherwise. Never throws 
 
 Converts Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`) to Western digits and trims surrounding whitespace. Useful before storing or comparing IDs typed on an Arabic keyboard.
 
-### `maskEgyptId(id: string, referenceDate?: Date): string`
+### `maskEgyptId(id: string, referenceDate?: Date, options?: MaskEgyptIdOptions): string`
 
-Normalizes and validates the ID (via `parseEgyptId`), then returns the first 3 and last 2 digits visible with the middle 9 replaced by `*`. Useful for safe display in admin tables, confirmation screens, and logs. Throws the same `Error` as `parseEgyptId` on invalid input.
+Normalizes and validates the ID (via `parseEgyptId`), then replaces the middle digits with `*`. By default, `visibleStart` is `3` and `visibleEnd` is `2` (showing the first 3 and last 2 digits, e.g. `299*********34`). Both options must be non-negative integers with `visibleStart + visibleEnd < 14`. Useful for safe display in admin tables, confirmation screens, and logs. Throws the same `Error` as `parseEgyptId` on invalid input.
 
 ```ts
 import { maskEgyptId } from '@mohmad-dev/egypt-id-js';
 
 maskEgyptId('29901150101234'); // '299*********34'
 maskEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '299*********34'
+maskEgyptId('29901150101234', new Date(), { visibleStart: 0, visibleEnd: 4 }); // '**********1234'
 ```
 
 ### `getGovernorate(code: string): GovernorateInfo | undefined`
