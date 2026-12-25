@@ -4,6 +4,7 @@ export {
   maskEgyptId,
   normalizeEgyptId,
   parseEgyptId,
+  parseEgyptIdBatch,
   tryParseEgyptId,
 } from './parse.js';
 export type { EgyptIdGender, EgyptIdInfo } from './parse.js';

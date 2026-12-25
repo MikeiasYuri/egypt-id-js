@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -160,5 +160,28 @@ describe('tryParseEgyptId', () => {
     expect(tryParseEgyptId('29902300101234', ref)).toBeNull();
     expect(tryParseEgyptId('29901159901234', ref)).toBeNull();
     expect(tryParseEgyptId('', ref)).toBeNull();
+  });
+});
+
+
+describe('parseEgyptIdBatch', () => {
+  const ref = new Date(Date.UTC(2026, 11, 24));
+
+  it('parses all-valid fabricated IDs in order', () => {
+    const results = parseEgyptIdBatch(['29901150101234', '29001010123457'], ref);
+    expect(results).toHaveLength(2);
+    expect(results[0]?.birthDate).toBe('1999-01-15');
+    expect(results[1]?.birthDate).toBe('1990-01-01');
+  });
+
+  it('returns null in position for invalid IDs in a mixed batch', () => {
+    const results = parseEgyptIdBatch(['29901150101234', '123', '29001010123457'], ref);
+    expect(results[0]?.birthDate).toBe('1999-01-15');
+    expect(results[1]).toBeNull();
+    expect(results[2]?.birthDate).toBe('1990-01-01');
+  });
+
+  it('returns an empty array for empty input', () => {
+    expect(parseEgyptIdBatch([], ref)).toEqual([]);
   });
 });

@@ -121,3 +121,18 @@ export function tryParseEgyptId(
     return null;
   }
 }
+
+/**
+ * Parse multiple Egyptian National IDs, preserving input order.
+ * Invalid IDs produce `null` in their position instead of throwing.
+ *
+ * @example
+ * const results = parseEgyptIdBatch(['29001010123457', 'invalid']);
+ * // results[0]?.birthDate, results[1] === null
+ */
+export function parseEgyptIdBatch(
+  ids: string[],
+  referenceDate: Date = new Date(),
+): Array<EgyptIdInfo | null> {
+  return ids.map((id) => tryParseEgyptId(id, referenceDate));
+}

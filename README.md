@@ -50,6 +50,17 @@ if (info === null) {
 }
 ```
 
+### `parseEgyptIdBatch(ids: string[], referenceDate?: Date): Array<EgyptIdInfo | null>`
+
+Parses multiple IDs in order. Invalid IDs produce `null` in their position instead of throwing.
+
+```ts
+import { parseEgyptIdBatch } from '@mohmad-dev/egypt-id-js';
+
+const results = parseEgyptIdBatch(['29901150101234', 'invalid']);
+// results[0]?.birthDate === '1999-01-15', results[1] === null
+```
+
 ### `isValidEgyptId(id: string): boolean`
 
 Returns `true` when the ID parses successfully, `false` otherwise. Never throws — use it for form validation where you only need a yes/no answer.
