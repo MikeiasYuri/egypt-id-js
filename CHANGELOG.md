@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.8.0 — 2026-12-25
+
+- Add `getAge(id, referenceDate?)` helper that returns the age in full years completed (incrementing on the birthday) for a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Thanks @elmehdibajji45-lang for this contribution in PR #18!
+
 ## v1.7.0 — 2026-12-25
 
 - Add `getBirthDate(id, referenceDate?)` helper that returns the birth date (`YYYY-MM-DD`) encoded in a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Thanks @MalcolmChen97 for this contribution in PR #16!
