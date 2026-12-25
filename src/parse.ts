@@ -102,3 +102,22 @@ export function formatEgyptId(nationalId: string, referenceDate: Date = new Date
   const { id } = parseEgyptId(nationalId, referenceDate);
   return `${id.slice(0, 3)} ${id.slice(3, 7)} ${id.slice(7, 9)} ${id.slice(9)}`;
 }
+
+/**
+ * Parse an Egyptian National ID, returning `null` instead of throwing
+ * when the ID is invalid.
+ *
+ * @example
+ * const info = tryParseEgyptId('29001010123457');
+ * if (info) console.log(info.birthDate);
+ */
+export function tryParseEgyptId(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): EgyptIdInfo | null {
+  try {
+    return parseEgyptId(nationalId, referenceDate);
+  } catch {
+    return null;
+  }
+}

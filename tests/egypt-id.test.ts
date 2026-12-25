@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -145,5 +145,20 @@ describe('edge cases', () => {
 
   it('exposes the Outside Egypt governorate', () => {
     expect(EGYPT_GOVERNORATES['88']?.en).toBe('Outside Egypt');
+  });
+});
+
+describe('tryParseEgyptId', () => {
+  const ref = new Date(Date.UTC(2026, 11, 24));
+
+  it('returns parsed info for a valid fabricated ID', () => {
+    expect(tryParseEgyptId('29901150101234', ref)?.birthDate).toBe('1999-01-15');
+  });
+
+  it('returns null instead of throwing for invalid IDs', () => {
+    expect(tryParseEgyptId('123', ref)).toBeNull();
+    expect(tryParseEgyptId('29902300101234', ref)).toBeNull();
+    expect(tryParseEgyptId('29901159901234', ref)).toBeNull();
+    expect(tryParseEgyptId('', ref)).toBeNull();
   });
 });
