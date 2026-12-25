@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0 — 2026-12-25
+
+- Add `getBirthDate(id, referenceDate?)` helper that returns the birth date (`YYYY-MM-DD`) encoded in a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Thanks @MalcolmChen97 for this contribution in PR #16!
+
 ## v1.6.0 — 2026-12-25
 
 - Add `parseEgyptIdBatch(ids, referenceDate?)` helper that parses multiple IDs in order, returning `null` in position for invalid IDs instead of throwing. Thanks @aaqilmohamedkt for this contribution in PR #14!
