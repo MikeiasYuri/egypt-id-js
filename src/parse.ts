@@ -13,13 +13,12 @@ export interface EgyptIdInfo {
   age: number;
 }
 
-const EASTERN_MAP: Record<string, string> = {
-  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
-  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
-};
-
 export function normalizeEgyptId(nationalId: string): string {
-  return nationalId.trim().replace(/[٠-٩]/g, (d) => EASTERN_MAP[d] ?? d);
+  return nationalId
+    .trim()
+    .replace(/[\s-]+/g, '')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
 
 export function parseEgyptId(nationalId: string, referenceDate: Date = new Date()): EgyptIdInfo {
