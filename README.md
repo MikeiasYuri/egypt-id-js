@@ -74,6 +74,18 @@ getAge('29901150101234', new Date('2026-01-15')); // 27
 getAge('29902300101234'); // null (Feb 30)
 ```
 
+### `getGender(id: string, referenceDate?: Date): EgyptIdGender | null`
+
+Returns `'male'` or `'female'` based on digit 13 of a valid Egyptian National ID, or `null` instead of throwing when the ID is invalid. Built on `tryParseEgyptId`, so it applies the same normalization and validation rules.
+
+```ts
+import { getGender } from '@mohmad-dev/egypt-id-js';
+
+getGender('29901150101234'); // 'male'
+getGender('30508200201241'); // 'female'
+getGender('invalid'); // null
+```
+
 ### `parseEgyptIdBatch(ids: string[], referenceDate?: Date): Array<EgyptIdInfo | null>`
 
 Parses multiple IDs in order. Invalid IDs produce `null` in their position instead of throwing.

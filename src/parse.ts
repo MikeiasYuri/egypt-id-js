@@ -166,3 +166,19 @@ export function getAge(
 ): number | null {
   return tryParseEgyptId(nationalId, referenceDate)?.age ?? null;
 }
+
+/**
+ * Return the gender (`'male' | 'female'`) encoded in an Egyptian National ID,
+ * or `null` instead of throwing when the ID is invalid.
+ *
+ * @example
+ * getGender('29901150101234'); // 'male'
+ * getGender('30508200201241'); // 'female'
+ * getGender('invalid'); // null
+ */
+export function getGender(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): EgyptIdGender | null {
+  return tryParseEgyptId(nationalId, referenceDate)?.gender ?? null;
+}

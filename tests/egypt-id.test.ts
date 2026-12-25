@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthDate, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthDate, getGender, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -223,6 +223,21 @@ describe('parseEgyptIdBatch', () => {
       expect(getAge('invalid', ref)).toBeNull();
       expect(getAge('', ref)).toBeNull();
       expect(getAge('29902300101234', ref)).toBeNull();
+    });
+  });
+
+  describe('getGender', () => {
+    it('returns male or female matching parseEgyptId for valid fabricated IDs', () => {
+      expect(getGender('29901150101234', ref)).toBe('male');
+      expect(getGender('30508200201241', ref)).toBe('female');
+      expect(getGender('29901150101234', ref)).toBe(parseEgyptId('29901150101234', ref).gender);
+    });
+
+    it('returns null instead of throwing for invalid fabricated IDs', () => {
+      expect(getGender('invalid', ref)).toBeNull();
+      expect(getGender('2990115010123', ref)).toBeNull();
+      expect(getGender('29902300101234', ref)).toBeNull();
+      expect(getGender('29901159901234', ref)).toBeNull();
     });
   });
 });
