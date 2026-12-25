@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0 — 2026-12-25
+
+- Add `getGovernorate(code)` lookup helper: look up a governorate by its two-digit code (Western or Eastern Arabic digits) without parsing a full ID; returns `undefined` for unknown or malformed codes.
+
 ## v1.2.0 — 2026-12-25
 
 - Add `formatEgyptId` grouped display helper for Egyptian National IDs. Thanks @Akash-C17 for this contribution in PR #5!
