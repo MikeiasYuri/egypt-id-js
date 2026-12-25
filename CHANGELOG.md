@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.0 — 2026-12-25
+
+- Accept Extended Arabic-Indic digits (۰۱۲۳۴۵۶۷۸۹) and grouped input (spaces/hyphens) when parsing Egyptian National IDs. Thanks @MikeiasYuri for this contribution in PR #9!
+
 ## v1.3.0 — 2026-12-25
 
 - Add `getGovernorate(code)` lookup helper: look up a governorate by its two-digit code (Western or Eastern Arabic digits) without parsing a full ID; returns `undefined` for unknown or malformed codes.
