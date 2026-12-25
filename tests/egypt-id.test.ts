@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -60,6 +60,27 @@ describe('@mohmad-dev/egypt-id-js', () => {
   });
 
   describe('formatEgyptId', () => {
+
+describe('getGovernorate', () => {
+  it('looks up known codes in Arabic and English', () => {
+    expect(getGovernorate('01')).toEqual({ ar: 'القاهرة', en: 'Cairo' });
+    expect(getGovernorate('88')).toEqual({ ar: 'خارج الجمهورية', en: 'Outside Egypt' });
+  });
+
+  it('accepts Arabic-Indic and extended Arabic-Indic digits', () => {
+    expect(getGovernorate('٠١')?.en).toBe('Cairo');
+    expect(getGovernorate('۸۸')?.en).toBe('Outside Egypt');
+    expect(getGovernorate(' 02 ')?.en).toBe('Alexandria');
+  });
+
+  it('returns undefined for unknown or malformed codes', () => {
+    expect(getGovernorate('99')).toBeUndefined();
+    expect(getGovernorate('1')).toBeUndefined();
+    expect(getGovernorate('012')).toBeUndefined();
+    expect(getGovernorate('ab')).toBeUndefined();
+    expect(getGovernorate('')).toBeUndefined();
+  });
+});
     it('formats a valid 14-digit ID into readable groups (3-4-2-5)', () => {
       expect(formatEgyptId('29901150101234', ref)).toBe('299 0115 01 01234');
     });

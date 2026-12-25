@@ -56,6 +56,18 @@ maskEgyptId('29901150101234'); // '299*********34'
 maskEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '299*********34'
 ```
 
+### `getGovernorate(code: string): GovernorateInfo | undefined`
+
+Looks up a governorate by its two-digit code without parsing a full ID. Accepts Western and Eastern Arabic digits (`٠١`); returns `undefined` for unknown or malformed codes.
+
+```ts
+import { getGovernorate } from '@mohmad-dev/egypt-id-js';
+
+getGovernorate('01'); // { ar: 'القاهرة', en: 'Cairo' }
+getGovernorate('٨٨'); // { ar: 'خارج الجمهورية', en: 'Outside Egypt' }
+getGovernorate('99'); // undefined
+```
+
 ### `formatEgyptId(id: string, referenceDate?: Date): string`
 
 Normalizes and validates the ID (via `parseEgyptId`), then returns the 14 digits grouped as `XXX XXXX XX XXXXX` for readable display in forms and confirmation screens. Throws the same `Error` as `parseEgyptId` on invalid input.
