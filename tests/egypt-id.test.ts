@@ -108,6 +108,30 @@ describe('edge cases', () => {
 
   it('normalizes whitespace and Eastern Arabic digits', () => {
     expect(normalizeEgyptId(' \u0662\u0669\u0669\u0660\u0661\u0661\u0665\u0660\u0661\u0660\u0661\u0662\u0663\u0664 ')).toBe('29901150101234');
+    expect(normalizeEgyptId('۲۹۹۰۱۱۵۰۱۰۱۲۳۴')).toBe('29901150101234');
+    expect(normalizeEgyptId('299 0115-01 01234')).toBe('29901150101234');
+    expect(normalizeEgyptId('٢٩٩-٠١١٥ 01-۰۱۲۳۴')).toBe('29901150101234');
+  });
+
+  it('parses extended Arabic-Indic digits (۰-۹) and grouped input identically to ASCII', () => {
+    const expected = parseEgyptId('29901150101234', ref);
+    expect(parseEgyptId('۲۹۹۰۱۱۵۰۱۰۱۲۳۴', ref)).toEqual(expected);
+    expect(parseEgyptId('299 0115 01 01234', ref)).toEqual(expected);
+    expect(parseEgyptId('299-0115-01-01234', ref)).toEqual(expected);
+    expect(parseEgyptId('٢٩٩-٠١١٥ 01-۰۱۲۳۴', ref)).toEqual(expected);
+    expect(isValidEgyptId('۲۹۹-۰۱۱۵ ۰۱-۰۱۲۳۴', ref)).toBe(true);
+    expect(() => parseEgyptId('۲۹۹-۰۲۳۰-۰۱-۰۱۲۳۴', ref)).toThrow(
+      'Egyptian National ID contains an invalid birth date.',
+    );
+    expect(() => parseEgyptId('۲۹۹ ۰۱۱۵ ۹۹ ۰۱۲۳۴', ref)).toThrow(
+      'Unknown Egyptian governorate code [99].',
+    );
+    expect(() => parseEgyptId('299-0115-01-0123', ref)).toThrow(
+      'Egyptian National ID must be 14 digits starting with 2 or 3.',
+    );
+    expect(() => parseEgyptId('299_0115_01_01234', ref)).toThrow(
+      'Egyptian National ID must be 14 digits starting with 2 or 3.',
+    );
   });
 
   it('rejects birth dates in the future', () => {
