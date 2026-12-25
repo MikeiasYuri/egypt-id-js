@@ -40,13 +40,17 @@ parseEgyptId('29901150101234');
 
 Returns `true` when the ID parses successfully, `false` otherwise. Never throws — use it for form validation where you only need a yes/no answer.
 
-### `parseEgyptId(id: string): EgyptIdResult`
+### `normalizeEgyptId(id: string): string`
 
-Parses a 14-digit ID and returns an `EgyptIdResult`. Throws an `EgyptIdError` (see [Errors](#errors)) when the ID is invalid.
+Converts Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`) to Western digits and trims surrounding whitespace. Useful before storing or comparing IDs typed on an Arabic keyboard.
 
-Input may use Western digits (`0-9`) or Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`); surrounding whitespace is trimmed. The result's `id` field is always normalized to Western digits.
+### `parseEgyptId(id: string, referenceDate?: Date): EgyptIdInfo`
 
-#### Result fields
+Parses a 14-digit ID and returns an `EgyptIdInfo` object. Input may use Western or Eastern Arabic digits; the result's `id` field is always normalized to Western digits.
+
+`referenceDate` (default: today) is the date the `age` is calculated against — pass a fixed date in tests, or a registration date when checking age at signup.
+
+#### Result fields (`EgyptIdInfo`)
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -56,55 +60,38 @@ Input may use Western digits (`0-9`) or Eastern Arabic digits (`٠١٢٣٤٥٦٧
 | `governorateCode` | `string` | Two-digit governorate code, e.g. `'01'` for Cairo, `'88'` for born outside Egypt. |
 | `governorateAr` | `string` | Governorate name in Arabic, e.g. `'القاهرة'`. |
 | `governorateEn` | `string` | Governorate name in English, e.g. `'Cairo'`. |
-| `gender` | `'male' \| 'female'` | From digit 13: odd is male, even is female. |
-| `age` | `number` | Age in whole years as of today. |
+| `gender` | `EgyptIdGender` (`'male' \| 'female'`) | From digit 13: odd is male, even is female. |
+| `age` | `number` | Age in whole years as of `referenceDate`. |
 
 #### Errors
 
-Invalid input throws `EgyptIdError`, which extends `Error` and carries a machine-readable `code` so you can show a specific message instead of a generic one:
+Invalid input throws a plain `Error` whose message says what failed, checked in this order:
 
-```ts
-import { EgyptIdError, parseEgyptId } from '@mohmad-dev/egypt-id-js';
-
-try {
-  parseEgyptId(input);
-} catch (error) {
-  if (error instanceof EgyptIdError) {
-    console.log(error.code); // e.g. 'invalid_date'
-  }
-}
-```
-
-| `code` | Meaning |
+| Message | Meaning |
 | --- | --- |
-| `invalid_length` | Not exactly 14 digits after normalization. |
-| `invalid_century` | Digit 1 is not `2` (1900s) or `3` (2000s). |
-| `invalid_date` | Digits 2-7 are not a real calendar date (e.g. Feb 30), or the birth date is in the future. |
-| `invalid_governorate` | Digits 8-9 are not a known governorate code (01-04, 11-19, 21-29, 31-35, or 88). |
+| `Egyptian national ID must contain 14 digits.` | Not exactly 14 digits after normalization. |
+| `Egyptian national ID century digit must be 2 or 3.` | Digit 1 is not `2` (1900s) or `3` (2000s). |
+| `Egyptian national ID contains an invalid birth date.` | Digits 2-7 are not a real calendar date (e.g. Feb 30). |
+| `Egyptian national ID birth date cannot be in the future.` | Birth date is after `referenceDate`. |
+| `Egyptian national ID contains an unknown governorate code.` | Digits 8-9 are not a known governorate code (01-04, 11-19, 21-29, 31-35, or 88). |
 
 Note: the final check digit is **not** verified — its algorithm is not publicly documented — so a structurally valid ID can still be a fabricated number. Treat a successful parse as "well-formed", not as proof of identity.
 
-### `GOVERNORATES`
+### `EGYPT_GOVERNORATES`
 
-The governorate table used by the parser, exported for building dropdowns:
+The governorate table used by the parser, exported for building dropdowns. Each entry is a `GovernorateInfo` (`{ code, ar, en }`):
 
 ```ts
-import { GOVERNORATES } from '@mohmad-dev/egypt-id-js';
+import { EGYPT_GOVERNORATES } from '@mohmad-dev/egypt-id-js';
 
-GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
+EGYPT_GOVERNORATES['01']; // { code: '01', ar: 'القاهرة', en: 'Cairo' }
+Object.values(EGYPT_GOVERNORATES); // all 28 entries, for a <select>
 ```
 
 ## Example: validating a form field
 
 ```ts
-import { EgyptIdError, parseEgyptId } from '@mohmad-dev/egypt-id-js';
-
-const messages: Record<string, string> = {
-  invalid_length: 'الرقم القومي يجب أن يكون 14 رقمًا',
-  invalid_century: 'الرقم القومي غير صحيح',
-  invalid_date: 'تاريخ الميلاد في الرقم القومي غير صحيح',
-  invalid_governorate: 'كود المحافظة في الرقم القومي غير صحيح',
-};
+import { parseEgyptId } from '@mohmad-dev/egypt-id-js';
 
 function validateNationalId(value: string): string | null {
   try {
@@ -112,10 +99,8 @@ function validateNationalId(value: string): string | null {
     // Prefill the form from the ID:
     // result.birthDate, result.governorateAr, result.gender
     return null; // valid
-  } catch (error) {
-    return error instanceof EgyptIdError
-      ? messages[error.code]
-      : 'الرقم القومي غير صحيح';
+  } catch {
+    return 'الرقم القومي غير صحيح';
   }
 }
 ```
