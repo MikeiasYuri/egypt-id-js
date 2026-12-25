@@ -93,9 +93,31 @@ export function isValidEgyptId(nationalId: string, referenceDate: Date = new Dat
   }
 }
 
-export function maskEgyptId(nationalId: string, referenceDate: Date = new Date()): string {
+export interface MaskEgyptIdOptions {
+  visibleStart?: number;
+  visibleEnd?: number;
+}
+
+export function maskEgyptId(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+  options: MaskEgyptIdOptions = {},
+): string {
+  const { visibleStart = 3, visibleEnd = 2 } = options;
+  if (!Number.isInteger(visibleStart) || visibleStart < 0) {
+    throw new Error('visibleStart must be a non-negative integer.');
+  }
+  if (!Number.isInteger(visibleEnd) || visibleEnd < 0) {
+    throw new Error('visibleEnd must be a non-negative integer.');
+  }
+  if (visibleStart + visibleEnd >= 14) {
+    throw new Error('visibleStart + visibleEnd must be less than 14.');
+  }
+
   const { id } = parseEgyptId(nationalId, referenceDate);
-  return `${id.slice(0, 3)}${'*'.repeat(9)}${id.slice(12)}`;
+  const maskedCount = id.length - visibleStart - visibleEnd;
+  const end = visibleEnd === 0 ? '' : id.slice(-visibleEnd);
+  return `${id.slice(0, visibleStart)}${'*'.repeat(maskedCount)}${end}`;
 }
 
 export function formatEgyptId(nationalId: string, referenceDate: Date = new Date()): string {
