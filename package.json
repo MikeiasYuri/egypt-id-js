@@ -9,7 +9,11 @@
     "nextjs",
     "react",
     "validation",
-    "arabic"
+    "arabic",
+    "egyptian-national-id",
+    "id-parser",
+    "governorate",
+    "zero-dependency"
   ],
   "homepage": "https://github.com/mohmad-dev/egypt-id-js",
   "repository": {

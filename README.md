@@ -3,7 +3,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/mohmad-dev/egypt-id-js/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/mohmad-dev/egypt-id-js/actions)
 [![License](https://img.shields.io/github/license/mohmad-dev/egypt-id-js?style=flat-square)](LICENSE)
 
-Zero-dependency TypeScript parser and validator for **14-digit Egyptian National IDs** (birth date, century, 27 governorates + outside Egypt, gender, age, and Eastern Arabic digit support).
+Zero-dependency TypeScript parser and validator for **14-digit Egyptian National IDs** (birth date, century, governorate, gender, age, and Eastern Arabic digit support).
 
 > Companion Laravel package: **[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)**
 
@@ -21,7 +21,8 @@ import { isValidEgyptId, parseEgyptId } from '@mohmad-dev/egypt-id-js';
 isValidEgyptId('29901150101234'); // true
 isValidEgyptId('29902300101234'); // false (Feb 30)
 
-parseEgyptId('29901150101234');
+// All IDs in this README are synthetic examples.
+parseEgyptId('29901150101234', new Date(Date.UTC(2026, 11, 24)));
 // {
 //   id: '29901150101234',
 //   birthDate: '1999-01-15',
@@ -30,7 +31,7 @@ parseEgyptId('29901150101234');
 //   governorateAr: 'القاهرة',
 //   governorateEn: 'Cairo',
 //   gender: 'male',
-//   age: ...
+//   age: 27
 // }
 ```
 
@@ -80,23 +81,22 @@ Invalid input throws a plain `Error` whose message says what failed, checked in 
 
 | Message | Meaning |
 | --- | --- |
-| `Egyptian national ID must contain 14 digits.` | Not exactly 14 digits after normalization. |
-| `Egyptian national ID century digit must be 2 or 3.` | Digit 1 is not `2` (1900s) or `3` (2000s). |
-| `Egyptian national ID contains an invalid birth date.` | Digits 2-7 are not a real calendar date (e.g. Feb 30). |
-| `Egyptian national ID birth date cannot be in the future.` | Birth date is after `referenceDate`. |
-| `Egyptian national ID contains an unknown governorate code.` | Digits 8-9 are not a known governorate code (01-04, 11-19, 21-29, 31-35, or 88). |
+| `Egyptian National ID must be 14 digits starting with 2 or 3.` | Not exactly 14 digits after normalization, or digit 1 is not `2` (1900s) / `3` (2000s). |
+| `Egyptian National ID contains an invalid birth date.` | Digits 2-7 are not a real calendar date (e.g. Feb 30). |
+| `Egyptian National ID birth date cannot be in the future.` | Birth date is after `referenceDate`. |
+| `Unknown Egyptian governorate code [99].` | Digits 8-9 are not a known governorate code (01-04, 11-19, 21-29, 31-35, or 88); the message contains the actual code. |
 
 Note: the final check digit is **not** verified — its algorithm is not publicly documented — so a structurally valid ID can still be a fabricated number. Treat a successful parse as "well-formed", not as proof of identity.
 
 ### `EGYPT_GOVERNORATES`
 
-The governorate table used by the parser, exported for building dropdowns. Each entry is a `GovernorateInfo` (`{ code, ar, en }`):
+The governorate table used by the parser, exported for building dropdowns. It is an object keyed by two-digit code; each value is a `GovernorateInfo` (`{ ar, en }`):
 
 ```ts
 import { EGYPT_GOVERNORATES } from '@mohmad-dev/egypt-id-js';
 
-EGYPT_GOVERNORATES['01']; // { code: '01', ar: 'القاهرة', en: 'Cairo' }
-Object.values(EGYPT_GOVERNORATES); // all 28 entries, for a <select>
+EGYPT_GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
+Object.entries(EGYPT_GOVERNORATES); // all 28 [code, { ar, en }] pairs, e.g. for a <select>
 ```
 
 ## Example: validating a form field
@@ -115,6 +115,19 @@ function validateNationalId(value: string): string | null {
   }
 }
 ```
+
+## Features
+
+- Zero runtime dependencies; ESM + CommonJS + TypeScript types; Node.js 18+.
+- Century, real calendar-date, future-date and governorate checks.
+- Eastern Arabic digit input; masking helper for logs and UIs.
+
+## Limitations
+
+- Format validation only: no check digit, and no proof an ID was ever issued.
+- Only century digits `2` and `3` are accepted; governorate codes are limited to the built-in table.
+- Age and the future-date check are computed in UTC against `referenceDate`.
+- National IDs are personal data; avoid logging them unmasked.
 
 ## Scripts
 

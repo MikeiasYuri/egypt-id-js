@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidEgyptId, maskEgyptId, parseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -57,5 +57,26 @@ describe('@mohmad-dev/egypt-id-js', () => {
         'Unknown Egyptian governorate code [99].',
       );
     });
+  });
+});
+
+describe('edge cases', () => {
+  const ref = new Date(Date.UTC(2026, 11, 24));
+
+  it('normalizes whitespace and Eastern Arabic digits', () => {
+    expect(normalizeEgyptId(' \u0662\u0669\u0669\u0660\u0661\u0661\u0665\u0660\u0661\u0660\u0661\u0662\u0663\u0664 ')).toBe('29901150101234');
+  });
+
+  it('rejects birth dates in the future', () => {
+    expect(isValidEgyptId('39901150101234', ref)).toBe(false);
+  });
+
+  it('computes age the day before and on the birthday', () => {
+    expect(parseEgyptId('29901150101234', new Date(Date.UTC(2026, 0, 14))).age).toBe(26);
+    expect(parseEgyptId('29901150101234', new Date(Date.UTC(2026, 0, 15))).age).toBe(27);
+  });
+
+  it('exposes the Outside Egypt governorate', () => {
+    expect(EGYPT_GOVERNORATES['88']?.en).toBe('Outside Egypt');
   });
 });
