@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0 — 2026-12-25
+
+- Add `parseEgyptIdBatch(ids, referenceDate?)` helper that parses multiple IDs in order, returning `null` in position for invalid IDs instead of throwing. Thanks @aaqilmohamedkt for this contribution in PR #14!
+
 ## v1.5.0 — 2026-12-25
 
 - Add `tryParseEgyptId(id, referenceDate?)` helper that returns `EgyptIdInfo | null` instead of throwing on invalid input. Thanks @aaqilmohamedkt for this contribution in PR #11!
